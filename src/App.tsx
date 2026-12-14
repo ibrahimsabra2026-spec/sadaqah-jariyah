@@ -509,12 +509,26 @@ export default function App() {
     t.prayers.prePrayerAlertTitle,
     todayKey,
   ]);
-   const handleTriggerTestAlert = useCallback(() => {
+        const handleTriggerTestAlert = useCallback(() => {
     setActiveAlertBanner({
       title: t.prayers.testAlertTitle,
       subtitle: t.prayers.testAlertSubtitle,
     });
   }, [t.prayers.testAlertSubtitle, t.prayers.testAlertTitle]);
+
+  const checkAndTriggerAppUpdate = useCallback(async () => {
+    try {
+      const res = await fetch('./version.json', {cache: 'no-store'});
+      if (!res.ok) return null;
+      const latest = await res.json();
+      if (latest?.apkUrl) {
+        window.open(latest.apkUrl, '_blank', 'noopener,noreferrer');
+      }
+      return latest;
+    } catch {
+      return null;
+    }
+  }, []);
 
   const handleUpdateAdhkar = (dhikrId: string, nextCount: number) => {
     setAdhkarProgress((prev) => ({
@@ -841,6 +855,7 @@ export default function App() {
             lang={lang}
             lifetimeTasbih={lifetimeTasbih}
             todayTasbih={todayTasbih}
+            onCheckUpdate={checkAndTriggerAppUpdate}
           />
         )}
 
@@ -876,4 +891,4 @@ export default function App() {
       <OfflineIndicator lang={lang} />
     </div>
   );
-}
+      }
