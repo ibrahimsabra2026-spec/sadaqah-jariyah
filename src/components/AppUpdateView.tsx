@@ -185,7 +185,6 @@ export const AppUpdateView: React.FC<AppUpdateViewProps> = ({
   const runInstantUpdate = async () => {
     if (isRunning) return;
 
-    // Always protect & sync active account snapshot first
     syncActiveAccountSnapshot();
 
     if (!navigator.onLine) {
@@ -240,5 +239,236 @@ export const AppUpdateView: React.FC<AppUpdateViewProps> = ({
             reg.waiting.postMessage({type: 'SKIP_WAITING'});
           } else if (reg.installing) {
             foundNewServiceWorker = true;
+            const installingWorker = reg.installing;
+            await new Promise<void>((resolve) => {
+              const timeoutId = window.setTimeout(resolve, 2500);
+              installingWorker.addEventListener('statechange', () => {
+                if (
+                  installingWorker.state === 'installed' ||
+                  installingWorker.state === 'activated' ||
+                  installingWorker.state === 'redundant'
+                ) {
+                  window.clearTimeout(timeoutId);
+                  resolve();
+                }
+              });
+            });
+            const waitingAfterInstall = reg.waiting as ServiceWorker | null;
+            if (waitingAfterInstall) {
+              waitingAfterInstall.postMessage({type: 'SKIP_WAITING'});
+            }
+          }
+        }
+      }
+    } catch {
+      // Service worker check gracefully ignored in unsupported contexts
+    }
 
-          
+    setPhase('refreshing-assets');
+    setProgress(86);
+
+    try {
+      if ('caches' in window) {
+        const cacheKeys = await window.caches.keys();
+        const workboxAppCaches = cacheKeys.filter(
+          (name) =>
+            name.includes('workbox-precache') || name.includes('vite-pwa')
+        );
+        await fetch(`/?refresh=${Date.now()}`, {cache: 'reload'}).catch(
+          () => {}
+        );
+        if (workboxAppCaches.length > 0 && foundNewServiceWorker) {
+          setNeedsReload(true);
+        }
+      }
+    } catch {
+      // Ignore CacheStorage errors
+    }
+
+    await new Promise((r) => window.setTimeout(r, 350));
+
+    setProgress(100);
+    setLastCheckedAt(
+      new Intl.DateTimeFormat(langMeta.locale, {
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit',
+      }).format(new Date())
+    );
+
+    const hasRemoteUpgrade = Boolean(
+      versionData &&
+        ((typeof versionData.versionCode === 'number' &&
+          versionData.versionCode > currentVersionCode) ||
+          (versionData.versionName &&
+            versionData.versionName.trim() !== currentVersionName.trim()))
+    );
+
+    if (foundNewServiceWorker || hasRemoteUpgrade) {
+      setPhase('completed');
+      setNeedsReload(foundNewServiceWorker);
+      setStatusDetail(
+        hasRemoteUpgrade && versionData?.versionName
+          ? `${t.update.updatedDetail} (${versionData.versionName})`
+          : t.update.updatedDetail
+      );
+    } else {
+      setPhase('uptodate');
+      setStatusDetail(t.update.uptodateDetail);
+    }
+  };
+
+  return (
+    <section className="mx-auto max-w-3xl space-y-5">
+      <div className="rounded-2xl border border-[#DFDBD0] bg-[#EFECE4] p-5 sm:p-6 dark:border-[#27312E] dark:bg-[#1B2220]">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#1B5E4B]/12 text-[#1B5E4B] dark:bg-[#4DB696]/15 dark:text-[#4DB696]">
+              <RefreshCw
+                className={`h-6 w-6 ${isRunning ? 'animate-spin' : ''}`}
+              />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-[#262928] sm:text-xl dark:text-[#E4E2DC]">
+                {t.update.title}
+              </h1>
+              <p className="mt-1 text-xs leading-relaxed text-[#5D6B64] dark:text-[#98A8A0]">
+                {t.update.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <span className="text-xs font-medium text-[#5D6B64] dark:text-[#98A8A0]">
+            {isOnline ? t.update.online : t.update.offline}
+          </span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-[#DFDBD0] bg-[#F6F5F0] px-3.5 py-2.5 dark:border-[#27312E] dark:bg-[#161C1A]">
+            <div className="flex items-center gap-1.5 text-[11px] text-[#5D6B64] dark:text-[#98A8A0]">
+              <Tag className="h-3.5 w-3.5" />
+              <span>{lang === 'ar' ? 'الإصدار الحالي' : 'Current Version'}</span>
+            </div>
+            <p className="font-tabular mt-1 text-sm font-bold text-[#262928] dark:text-[#E4E2DC]">
+              {currentVersionName}
+              {typeof currentVersionCode === 'number'
+                ? ` (${currentVersionCode})`
+                : ''}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#DFDBD0] bg-[#F6F5F0] px-3.5 py-2.5 dark:border-[#27312E] dark:bg-[#161C1A]">
+            <div className="flex items-center gap-1.5 text-[11px] text-[#5D6B64] dark:text-[#98A8A0]">
+              <Tag className="h-3.5 w-3.5 text-[#1B5E4B] dark:text-[#4DB696]" />
+              <span>{lang === 'ar' ? 'أحدث إصدار متاح' : 'Latest Version'}</span>
+            </div>
+            <p className="font-tabular mt-1 text-sm font-bold text-[#1B5E4B] dark:text-[#4DB696]">
+              {remoteVersion?.versionName || currentVersionName}
+              {typeof remoteVersion?.versionCode === 'number'
+                ? ` (${remoteVersion.versionCode})`
+                : ''}
+            </p>
+          </div>
+        </div>
+
+        {resolvedNotes && (
+          <p className="mt-3 rounded-xl border border-[#E2DED4] bg-[#F6F5F0]/80 px-3.5 py-2.5 text-xs leading-relaxed text-[#424E48] dark:border-[#27312E] dark:bg-[#161C1A]/80 dark:text-[#C5D1CB]">
+            {resolvedNotes}
+          </p>
+        )}
+
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={isRunning}
+            onClick={runInstantUpdate}
+            className="touch-tap-fast flex min-h-[48px] flex-1 items-center justify-center gap-2.5 rounded-xl bg-[#1B5E4B] px-6 text-sm font-bold text-white transition-opacity disabled:opacity-70 sm:flex-none dark:bg-[#4DB696] dark:text-[#121615]"
+          >
+            {isRunning ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="h-4 w-4" />
+            )}
+            <span>{isRunning ? t.update.updatingBtn : t.update.updateBtn}</span>
+          </button>
+
+          {hasNewerApkVersion && (
+            <button
+              type="button"
+              onClick={() => triggerApkDownload(resolvedApkUrl)}
+              className="touch-tap-fast flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#7A5920] px-5 text-xs font-bold text-white dark:bg-[#D4AF6A] dark:text-[#121615]"
+            >
+              <Download className="h-4 w-4" />
+              <span>
+                {lang === 'ar' ? 'تحميل APK الجديد' : 'Download New APK'}
+              </span>
+            </button>
+          )}
+
+          {needsReload && (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="touch-tap-fast flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#1B5E4B] bg-[#E4ECE7] px-5 text-xs font-bold text-[#1B5E4B] dark:border-[#4DB696] dark:bg-[#222E2A] dark:text-[#4DB696]"
+            >
+              <span>{t.update.reloadBtn}</span>
+            </button>
+          )}
+        </div>
+
+        {phase !== 'idle' && (
+          <div className="mt-5 space-y-4 border-t border-[#E2DED4] pt-4 dark:border-[#27312E]">
+            {phase !== 'offline' && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#424E48] dark:text-[#C5D1CB]">
+                  <span>
+                    {isRunning
+                      ? t.update.checkingProgress
+                      : t.update.doneProgress}
+                  </span>
+                  <span className="font-tabular">{progress}%</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#DFDBD0] dark:bg-[#121615]">
+                  <div
+                    className="h-full rounded-full bg-[#1B5E4B] transition-[width] duration-300 dark:bg-[#4DB696]"
+                    style={{width: `${progress}%`}}
+                  />
+                </div>
+              </div>
+            )}
+
+            <ul className="space-y-2">
+              {steps.map((step) => (
+                <li
+                  key={step.id}
+                  className="flex items-center gap-2.5 text-xs text-[#262928] dark:text-[#E4E2DC]"
+                >
+                  {step.status === 'done' ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B5E4B] dark:text-[#4DB696]" />
+                  ) : step.status === 'active' ? (
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#B8924A]" />
+                  ) : (
+                    <span className="h-4 w-4 shrink-0 rounded-full border border-[#B8B3A6] dark:border-[#394541]" />
+                  )}
+                  <span
+                    className={
+                      step.status === 'pending'
+                        ? 'text-[#78857E]'
+                        : 'font-medium'
+                    }
+                  >
+                    {step.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {(phase === 'completed' || phase === 'uptodate') && (
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#1B5E4B]/35 bg-[#E4ECE7] p-4 dark:border-[#4DB696]/35 dark:bg-[#222E2A]">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1B5E4B] dark:text-[#4DB696]" />
+            <div>
+              <p className="text-sm font-bold text-[#1B5E4B] dark:text-[#4DB696]">
+                {t.update.
+                  
