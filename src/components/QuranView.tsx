@@ -391,15 +391,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
       setActivePageNumber(safePage);
       setPageLoading(true);
       setPageError(null);
-      if (targetAyah) {
-        setPendingScrollAyah(targetAyah);
-      } else {
-        setPendingScrollAyah(null);
-        mushafContainerRef.current?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'nearest',
-        });
-      }
+      setPendingScrollAyah(targetAyah ?? null);
 
       try {
         const {page} = await fetchMushafPage(safePage);
@@ -432,7 +424,6 @@ export const QuranView: React.FC<QuranViewProps> = ({
       pageData?.pageNumber !== controlledPageNumber &&
       !pageLoading
     ) {
-      // Load requested page silently without auto-playing audio or flip sound
       openPage(controlledPageNumber, undefined, false);
     }
   }, [controlledPageNumber]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -547,7 +538,6 @@ export const QuranView: React.FC<QuranViewProps> = ({
         ? 'text-[2rem] leading-[2.75]'
         : 'text-[1.72rem] leading-[2.6]';
 
-  // Group consecutive ayahs on the current Mushaf page by Surah so multi-surah pages render headers cleanly
   const pageSurahGroups = useMemo(() => {
     if (!pageData) return [];
     const groups: {
@@ -569,7 +559,6 @@ export const QuranView: React.FC<QuranViewProps> = ({
     return groups;
   }, [pageData]);
 
-  // ---------------- Dua Khatm Al-Quran View ----------------
   if (showDuaKhatm) {
     const BackIcon = isRtl ? ArrowRight : ArrowLeft;
     const fullDuaText = DUA_KHATM_QURAN.paragraphsAr.join('\n\n');
@@ -663,4 +652,6 @@ export const QuranView: React.FC<QuranViewProps> = ({
           </div>
         </div>
 
-        <div classNa
+        <div className="rounded-[28px] border-4 border-double border-[#B8924A]/65 bg-[#FAF6EB] p-3 shadow-sm sm:p-5 dark:border-[#B8924A]/45 dark:bg-[#181D1B]">
+          <article className="rounded-[20px] border border-[#B8924A]/40 bg-[#FAF6EB] p-5 sm:p-8 dark:border-[#B8924A]/30 dark:bg-[#181D1B]">
+            <div className="mb-6 rounded-2xl border-2 border-[#B8924A]/55 bg-gradient-to-b from-[#F2EAD5] to-[#F7F1E2] px-4 py-4 text-center dark:from-[#212622] dark:to-
