@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight, BellRing, Menu, X} from 'lucide-react';
-import {
+import mushafLogo from './assets/images/mushaf_standalone_logo_1797243728270.jpg';
   ADHKAR_ITEMS,
   AdhkarCategoryId,
   TASBIH_PRESETS,
@@ -651,13 +651,8 @@ export default function App() {
               onClick={() => switchTopTab('home')}
               className="touch-tap-fast flex min-h-[44px] items-center gap-2 text-lg font-bold tracking-tight text-[#1B5E4B] whitespace-nowrap shrink-0 dark:text-[#4DB696]"
             >
-              <img
-                src="/app-logo.png"
-                alt=""
-                width={32}
-                height={32}
-                className="h-8 w-8 object-contain"
-              />
+              <img src={mushafLogo} alt="" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+
               <span>{t.appName}</span>
             </button>
           </div>
