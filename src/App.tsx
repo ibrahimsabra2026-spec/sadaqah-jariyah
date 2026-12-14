@@ -1,11 +1,13 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight, BellRing, Menu, X} from 'lucide-react';
 import mushafLogo from './assets/images/mushaf_standalone_logo_1797243728270.jpg';
+import {
   ADHKAR_ITEMS,
   AdhkarCategoryId,
   TASBIH_PRESETS,
   TasbihPreset,
 } from './data/adhkar';
+
 import {AppLanguage, getUiCopy, isRtlLanguage} from './data/i18n';
 import {useLocalStorage} from './hooks/useLocalStorage';
 import {
