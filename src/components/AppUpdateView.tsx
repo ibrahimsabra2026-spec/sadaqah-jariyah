@@ -470,5 +470,79 @@ export const AppUpdateView: React.FC<AppUpdateViewProps> = ({
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1B5E4B] dark:text-[#4DB696]" />
             <div>
               <p className="text-sm font-bold text-[#1B5E4B] dark:text-[#4DB696]">
-                {t.update.
-                  
+                {t.update.successTitle}
+              </p>
+              {statusDetail && (
+                <p className="mt-1 text-xs leading-relaxed text-[#35403B] dark:text-[#C5D1CB]">
+                  {statusDetail}
+                </p>
+              )}
+              {lastCheckedAt && (
+                <p className="mt-1 text-[11px] text-[#5D6B64] dark:text-[#98A8A0]">
+                  {t.update.lastChecked}{' '}
+                  <span className="font-tabular">{lastCheckedAt}</span>
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {phase === 'offline' && (
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#B8924A]/45 bg-[#FFF9ED] p-4 dark:border-[#B8924A]/35 dark:bg-[#241C0E]">
+            <WifiOff className="mt-0.5 h-5 w-5 shrink-0 text-[#8C6A2B] dark:text-[#D4AF6A]" />
+            <div>
+              <p className="text-sm font-bold text-[#7A5616] dark:text-[#D4AF6A]">
+                {t.update.offlineTitle}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[#5C4924] dark:text-[#C5B38D]">
+                {statusDetail}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-[#DFDBD0] bg-[#EFECE4] p-5 dark:border-[#27312E] dark:bg-[#1B2220]">
+        <div className="flex items-center gap-2.5">
+          <ShieldCheck className="h-5 w-5 text-[#1B5E4B] dark:text-[#4DB696]" />
+          <h2 className="text-sm font-bold text-[#262928] dark:text-[#E4E2DC]">
+            {t.update.protectedTitle}
+          </h2>
+        </div>
+
+        <div className="mt-3.5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-[#DFDBD0] bg-[#F6F5F0] p-3.5 dark:border-[#27312E] dark:bg-[#161C1A]">
+            <p className="text-[11px] text-[#5D6B64] dark:text-[#98A8A0]">
+              {t.update.tasbihTodayTotal}
+            </p>
+            <p className="font-tabular mt-1 text-sm font-bold text-[#1B5E4B] dark:text-[#4DB696]">
+              {todayTasbih.toLocaleString()} / {lifetimeTasbih.toLocaleString()}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#DFDBD0] bg-[#F6F5F0] p-3.5 dark:border-[#27312E] dark:bg-[#161C1A]">
+            <p className="text-[11px] text-[#5D6B64] dark:text-[#98A8A0]">
+              {t.update.quranRibbon}
+            </p>
+            <p className="mt-1 truncate text-sm font-bold text-[#262928] dark:text-[#E4E2DC]">
+              {savedSummary.ribbonLabel}
+            </p>
+          </div>
+
+          <div className="col-span-2 rounded-xl border border-[#DFDBD0] bg-[#F6F5F0] p-3.5 sm:col-span-1 dark:border-[#27312E] dark:bg-[#161C1A]">
+            <p className="text-[11px] text-[#5D6B64] dark:text-[#98A8A0]">
+              {t.update.savedQuizzes}
+            </p>
+            <p className="font-tabular mt-1 text-sm font-bold text-[#262928] dark:text-[#E4E2DC]">
+              {savedSummary.quizCount}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p className="pt-1 text-center text-xs font-semibold text-[#7A5920] dark:text-[#D4AF6A]">
+        {t.appSubtitle}
+      </p>
+    </section>
+  );
+};
