@@ -509,8 +509,7 @@ export default function App() {
     t.prayers.prePrayerAlertTitle,
     todayKey,
   ]);
-
-  const handleTriggerTestAlert = useCallback(() => {
+   const handleTriggerTestAlert = useCallback(() => {
     setActiveAlertBanner({
       title: t.prayers.testAlertTitle,
       subtitle: t.prayers.testAlertSubtitle,
@@ -663,4 +662,218 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleGoBack}
-                className="touch-tap-fast flex min-h-[44px] items-
+                className="touch-tap-fast flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#DFDBD0] bg-[#EFECE4] px-3 text-xs font-semibold text-[#262928] dark:border-[#27312E] dark:bg-[#161C1A] dark:text-[#E4E2DC]"
+              >
+                <BackIcon className="h-4 w-4" />
+                <span>{t.common.back}</span>
+              </button>
+            ) : (
+              <span className="hidden rounded-xl bg-[#EFECE4] px-3 py-1.5 text-xs font-bold text-[#1B5E4B] sm:inline-block dark:bg-[#161C1A] dark:text-[#4DB696]">
+                {activeTabLabel}
+              </span>
+            )}
+
+            <PWAInstallButton lang={lang} variant="header" />
+          </div>
+        </div>
+      </header>
+
+      <SideNavDrawer
+        open={drawerOpen}
+        lang={lang}
+        activeTab={route.tab}
+        activeAccountName={activeAccount?.name ?? null}
+        onClose={() => setDrawerOpen(false)}
+        onSelectTab={(tab) => switchTopTab(tab)}
+        onChangeLang={setLang}
+      />
+
+      <main className="mx-auto max-w-6xl px-4 py-5 pb-12 pl-safe pr-safe pb-safe sm:px-6 sm:py-7">
+        {activeAlertBanner && (
+          <div
+            role="status"
+            className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-[#1B5E4B]/35 bg-[#E4ECE7] px-4 py-3.5 dark:border-[#4DB696]/35 dark:bg-[#182420]"
+          >
+            <div className="flex items-center gap-3">
+              <BellRing className="h-5 w-5 shrink-0 text-[#1B5E4B] dark:text-[#4DB696]" />
+              <div>
+                <p className="text-sm font-bold text-[#262928] dark:text-[#E4E2DC]">
+                  {activeAlertBanner.title}
+                </p>
+                <p className="text-xs text-[#5A5F5C] dark:text-[#A0AAA6]">
+                  {activeAlertBanner.subtitle}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (activeAlertBanner.isAdhan) stopAdhanAudio();
+                setActiveAlertBanner(null);
+              }}
+              aria-label="Dismiss alert"
+              className="touch-tap-fast flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#3E4340] hover:bg-black/5 dark:text-[#C5D1CB]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        {route.tab === 'home' && (
+          <HomeView lang={lang} onNavigateTab={(tab) => switchTopTab(tab)} />
+        )}
+
+        {route.tab === 'prayers' && (
+          <PrayerTimesView
+            lang={lang}
+            coords={coords}
+            isLocating={isLocating}
+            locationDenied={locationDenied}
+            prePrayerAlertEnabled={prePrayerAlertEnabled}
+            adhanAlertEnabled={adhanAlertEnabled}
+            selectedMuezzinId={selectedMuezzinId}
+            onTogglePrePrayerAlert={() =>
+              setPrePrayerAlertEnabled((prev) => !prev)
+            }
+            onToggleAdhanAlert={() => setAdhanAlertEnabled((prev) => !prev)}
+            onSelectMuezzin={setSelectedMuezzinId}
+            onTriggerTestAlert={handleTriggerTestAlert}
+            onRequestGps={requestGpsLocation}
+            onSelectCity={handleSelectCity}
+            onCustomCity={handleCustomCity}
+            onResolvedCoords={handleResolvedCoords}
+            onTimingsLoaded={setLiveTimings}
+          />
+        )}
+
+        {route.tab === 'quran' && (
+          <QuranView
+            lang={lang}
+            fontSize={fontSize}
+            soundEnabled={soundEnabled}
+            controlledPageNumber={route.mushafPage}
+            onChangePageNumber={(pageNum) =>
+              navigateTo({tab: 'quran', mushafPage: pageNum})
+            }
+          />
+        )}
+
+        {route.tab === 'adhkar' && (
+          <AdhkarView
+            lang={lang}
+            fontSize={fontSize}
+            hapticsEnabled={hapticsEnabled}
+            soundEnabled={soundEnabled}
+            progress={adhkarProgress}
+            onUpdateProgress={handleUpdateAdhkar}
+            onResetCategory={handleResetCategory}
+          />
+        )}
+
+        {route.tab === 'tasbih' && (
+          <TasbihView
+            lang={lang}
+            hapticsEnabled={hapticsEnabled}
+            soundEnabled={soundEnabled}
+            count={tasbihCount}
+            target={tasbihTarget}
+            cycles={tasbihCycles}
+            lifetimeCount={lifetimeTasbih}
+            selectedPresetId={selectedPresetId}
+            customPhrases={customPhrases}
+            onIncrement={handleTasbihIncrement}
+            onResetCounter={handleResetTasbih}
+            onSelectPreset={handleSelectPreset}
+            onChangeTarget={setTasbihTarget}
+            onAddCustomPhrase={handleAddCustomPhrase}
+          />
+        )}
+
+        {route.tab === 'qibla' && (
+          <QiblaView
+            lang={lang}
+            coords={coords}
+            isLocating={isLocating}
+            onRequestGps={requestGpsLocation}
+          />
+        )}
+
+        {route.tab === 'kids' && <KidsHubView lang={lang} />}
+
+        {route.tab === 'more' && (
+          <MoreHubView
+            lang={lang}
+            activeSection={route.moreSection}
+            selectedStoryId={route.storyId}
+            hijriOffset={hijriOffset}
+            onSelectSection={(sec) =>
+              navigateTo({tab: 'more', moreSection: sec, storyId: null})
+            }
+            onSelectStory={(storyId) =>
+              navigateTo({tab: 'more', moreSection: 'stories', storyId})
+            }
+            onChangeHijriOffset={setHijriOffset}
+          />
+        )}
+
+        {route.tab === 'daily' && (
+          <DailyView
+            lang={lang}
+            history={dailyHistory}
+            todayKey={todayKey}
+            todayTasbih={todayTasbih}
+            dailyTasbihGoal={dailyTasbihGoal}
+            adhkarProgress={adhkarProgress}
+            onChangeDailyGoal={setDailyTasbihGoal}
+          />
+        )}
+
+        {route.tab === 'fatwa' && <FatwaView lang={lang} />}
+
+        {route.tab === 'assistant' && <AIAssistantView lang={lang} />}
+
+        {route.tab === 'help' && (
+          <HelpView lang={lang} onNavigateTab={(tab) => switchTopTab(tab)} />
+        )}
+
+        {route.tab === 'update' && (
+          <AppUpdateView
+            lang={lang}
+            lifetimeTasbih={lifetimeTasbih}
+            todayTasbih={todayTasbih}
+          />
+        )}
+
+        {route.tab === 'account' && (
+          <AccountView
+            lang={lang}
+            activeAccount={activeAccount}
+            lifetimeTasbih={lifetimeTasbih}
+            todayTasbih={todayTasbih}
+            onAccountChanged={setActiveAccount}
+          />
+        )}
+
+        {route.tab === 'settings' && (
+          <SettingsView
+            lang={lang}
+            theme={theme}
+            fontSize={fontSize}
+            hapticsEnabled={hapticsEnabled}
+            soundEnabled={soundEnabled}
+            onChangeLang={setLang}
+            onChangeTheme={setTheme}
+            onChangeFontSize={setFontSize}
+            onToggleHaptics={() => setHapticsEnabled((prev) => !prev)}
+            onToggleSound={() => setSoundEnabled((prev) => !prev)}
+            onClearAllData={handleClearAllData}
+            activeAccountName={activeAccount?.name ?? null}
+            onOpenAccount={() => switchTopTab('account')}
+          />
+        )}
+      </main>
+
+      <OfflineIndicator lang={lang} />
+    </div>
+  );
+}
