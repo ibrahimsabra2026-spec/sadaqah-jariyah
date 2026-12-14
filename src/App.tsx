@@ -132,7 +132,6 @@ export default function App() {
     {}
   );
 
-  // Location state (Geolocation + Manual City Fallback)
   const [coords, setCoords] = useLocalStorage<UserCoordinates>(
     'sakina_user_coords',
     INITIAL_COORDS
@@ -142,7 +141,6 @@ export default function App() {
   const [isLocating, setIsLocating] = useState(false);
   const [locationDenied, setLocationDenied] = useState(false);
 
-  // Daily progress & date rollover tracking
   const [lastActiveDate, setLastActiveDate] = useLocalStorage<string>(
     'sakina_active_date',
     getTodayKey()
@@ -162,7 +160,6 @@ export default function App() {
     300
   );
 
-  // Tasbih state
   const [tasbihCount, setTasbihCount] = useLocalStorage<number>(
     'sakina_tasbih_count',
     0
@@ -400,7 +397,6 @@ export default function App() {
   const t = getUiCopy(lang);
   const isRtl = isRtlLanguage(lang);
 
-  // Auto-sync active account snapshot whenever core progress updates, routes change, or page hides
   useEffect(() => {
     if (!activeAccount) return undefined;
     const timer = window.setTimeout(() => {
@@ -428,7 +424,6 @@ export default function App() {
     todayTasbih,
   ]);
 
-  // Background check every 15s for 5-minute pre-prayer reminder & Adhan alert
   useEffect(() => {
     if (!liveTimings || (!prePrayerAlertEnabled && !adhanAlertEnabled)) {
       return undefined;
@@ -460,7 +455,6 @@ export default function App() {
         const diffMs = target.getTime() - now.getTime();
         const diffMin = diffMs / 60000;
 
-        // 5-minute pre-prayer reminder window (4.5m to 5.25m before prayer)
         const preKey = `${todayKey}-pre-${p}`;
         if (
           prePrayerAlertEnabled &&
@@ -477,7 +471,6 @@ export default function App() {
           });
         }
 
-        // Exact prayer time Adhan window (-0.3m to +0.5m)
         const adhanKey = `${todayKey}-adhan-${p}`;
         if (
           adhanAlertEnabled &&
@@ -599,7 +592,6 @@ export default function App() {
     setCustomPhrases([]);
   };
 
-  // Edge swipe gesture to open Side Navigation Drawer
   const handleRootTouchStart = (e: React.TouchEvent) => {
     if (drawerOpen) return;
     const touch = e.touches[0];
@@ -634,10 +626,8 @@ export default function App() {
       onTouchEnd={handleRootTouchEnd}
       className="min-h-dvh bg-[#F6F5F0] text-[#262928] dark:bg-[#121615] dark:text-[#E4E2DC]"
     >
-      {/* Clean Top App Bar with Side Drawer Toggle (No account icon at top) */}
       <header className="pt-safe sticky top-0 z-30 border-b border-[#DFDBD0] bg-[#F6F5F0]/95 backdrop-blur-md dark:border-[#27312E] dark:bg-[#1B2220]/90">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 pl-safe pr-safe sm:px-6">
-          {/* Start Zone: Side Drawer Toggle + App Name */}
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -655,4 +645,22 @@ export default function App() {
             >
               <img
                 src={mushafLogo}
-              
+                alt={t.appName}
+                width={32}
+                height={32}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+                className="h-8 w-8 rounded-lg border border-[#C89D54]/50 bg-[#F7F4EC] object-cover"
+              />
+
+              <span>{t.appName}</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {showHeaderBack ? (
+              <button
+                type="button"
+                onClick={handleGoBack}
+                className="touch-tap-fast flex min-h-[44px] items-
