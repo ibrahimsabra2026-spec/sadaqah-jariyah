@@ -52,34 +52,26 @@ jobs:
         run: |
           ICON_SRC="src/assets/images/1797279124144.jpg"
           RES_DRAWABLE="android/app/src/main/res/drawable"
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
 
-          if [ -f "$ICON_SRC" ]; then
-            mkdir -p "$RES_DRAWABLE"
-            cp "$ICON_SRC" "$RES_DRAWABLE/ic_custom_logo.jpg"
-
-            python3 -c '
-from pathlib import Path
-import re
-
-path = Path("android/app/src/main/AndroidManifest.xml")
-text = path.read_text(encoding="utf-8")
-
-if "android:icon=" in text:
-    text = re.sub(r"android:icon=\"[^\"]+\"", "android:icon=\"@drawable/ic_custom_logo\"", text)
-else:
-    text = text.replace("<application", "<application android:icon=\"@drawable/ic_custom_logo\"", 1)
-
-if "android:roundIcon=" in text:
-    text = re.sub(r"android:roundIcon=\"[^\"]+\"", "android:roundIcon=\"@drawable/ic_custom_logo\"", text)
-else:
-    text = text.replace("<application", "<application android:roundIcon=\"@drawable/ic_custom_logo\"", 1)
-
-path.write_text(text, encoding="utf-8")
-'
-            echo "Successfully updated icon to ic_custom_logo.jpg"
-          else
-            echo "Error: Icon file not found at $ICON_SRC"
+          if [ ! -f "$ICON_SRC" ]; then
+            echo "Icon file not found at $ICON_SRC"
             exit 1
+          fi
+
+          mkdir -p "$RES_DRAWABLE"
+          cp "$ICON_SRC" "$RES_DRAWABLE/ic_custom_logo.jpg"
+
+          if grep -q 'android:icon=' "$MANIFEST"; then
+            sed -i 's/android:icon="[^"]*"/android:icon="@drawable\/ic_custom_logo"/g' "$MANIFEST"
+          else
+            sed -i 's/<application/<application android:icon="@drawable\/ic_custom_logo"/g' "$MANIFEST"
+          fi
+
+          if grep -q 'android:roundIcon=' "$MANIFEST"; then
+            sed -i 's/android:roundIcon="[^"]*"/android:roundIcon="@drawable\/ic_custom_logo"/g' "$MANIFEST"
+          else
+            sed -i 's/<application/<application android:roundIcon="@drawable\/ic_custom_logo"/g' "$MANIFEST"
           fi
 
       - name: Sync Capacitor with Android
@@ -96,4 +88,3 @@ path.write_text(text, encoding="utf-8")
         with:
           name: sadaqah-jariyah-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
