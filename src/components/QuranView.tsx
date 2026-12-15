@@ -653,12 +653,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 } else if (!goNext && activePageNumber > 1) {
                   openPage(activePageNumber - 1);
                 }
-              }
-            }}
-
-              }
-            }}
-            onPointerCancel={() => {
+              }            onPointerCancel={() => {
               swipeStartRef.current = null;
               setIsSwiping(false);
               setSwipeOffsetX(0);
@@ -672,7 +667,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
             }}
             className="touch-pan-y overscroll-x-contain relative select-none rounded-[28px] border-4 border-double border-[#B8924A]/65 bg-[#FAF6EB] p-2.5 shadow-sm sm:p-4 dark:border-[#B8924A]/45 dark:bg-[#181D1B]"
           >
-            {isSwiping && Math.abs(swipeOffsetX) > 12 && (
+
               <div className="pointer-events-none sticky top-20 z-10 mx-auto mb-2 w-fit rounded-xl border border-[#B8924A]/50 bg-[#1B5E4B]/90 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm dark:bg-[#4DB696]/95 dark:text-[#121615]">
                 {(isRtl ? swipeOffsetX > 0 : swipeOffsetX < 0)
                   ? activePageNumber < TOTAL_MUSHAF_PAGES
