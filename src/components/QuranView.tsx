@@ -651,13 +651,25 @@ export const QuranView: React.FC<QuranViewProps> = ({
                                 if (goNext && activePageNumber < TOTAL_MUSHAF_PAGES) {
                   openPage(activePageNumber + 1);
                 } else if (!goNext && activePageNumber > 1) {
+                                     openPage(activePageNumber + 1);
+                } else if (!goNext && activePageNumber > 1) {
                   openPage(activePageNumber - 1);
                 }
+              }
+            }}
+            onPointerCancel={() => {
+
               }            onPointerCancel={() => {
+              }
+            }}
+            onPointerCancel={() => {}
+            }}
+            onPointerCancel={() => {
               swipeStartRef.current = null;
               setIsSwiping(false);
               setSwipeOffsetX(0);
             }}
+
                         style={{
               transform:
                 swipeOffsetX !== 0 ? `translateX(${swipeOffsetX}px)` : undefined,
