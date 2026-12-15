@@ -655,6 +655,13 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   openPage(activePageNumber + 1);
                 } else if (!goNext && activePageNumber > 1) {
                   openPage(activePageNumber - 1);
+            
+            onPointerCancel={() =>
+              swipeStartRef.current = null;
+                              if (goNext && activePageNumber < TOTAL_MUSHAF_PAGES) {
+                  openPage(activePageNumber + 1);
+                } else if (!goNext && activePageNumber > 1) {
+                  openPage(activePageNumber - 1);
                 }
               }
             }}
@@ -663,11 +670,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
               setIsSwiping(false);
               setSwipeOffsetX(0);
             }}
+              setIsSwiping(false);
+              setSwipeOffsetX(0);
+            }}
  + 1);
                 } else if (!goNext && activePageNumber > 1) {
                   openPage(activePageNumber - 1);
-                }
-              }
             }}
             onPointerCancel={() => {
 
