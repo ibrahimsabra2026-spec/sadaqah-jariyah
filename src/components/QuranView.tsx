@@ -236,10 +236,9 @@ export const QuranView: React.FC<QuranViewProps> = ({
     y: number;
   } | null>(null);
   const didSwipeRef = useRef(false);
-
   const reciter =
-    QURAN_RECITERS.find((
-      if (activePageNumber !== null) {
+    QURAN_RECITERS.find((r) => r.id === reciterId) ?? QURAN_RECITERS[0];
+
     const BackIcon = isRtl ? ArrowRight : ArrowLeft;
     const PrevIcon = isRtl ? ArrowRight : ArrowLeft;
     const NextIcon = isRtl ? ArrowLeft : ArrowRight;
